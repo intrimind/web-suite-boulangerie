@@ -1,0 +1,6 @@
+{
+  "name": "Fournil",
+  "description": "Suite d'applications de gestion pour boulangeries et pâtisseries artisanales : production, caisse, stocks et planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
