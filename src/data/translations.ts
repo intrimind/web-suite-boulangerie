@@ -31,6 +31,8 @@ export const LINKS = {
   phone2Href: 'tel:0792848410',
   boutiqueExeUrl:
     'https://www.dropbox.com/scl/fi/1u1l8f71j5z3z2wyvb3sb/Gestion-Boutique-Setup-1.0.0.exe?rlkey=wrj0afaaajsear492gzjhzl74&st=s34rw40w&dl=1',
+  boutiqueDemoUrl: 'https://gestion-boutique-demo.vercel.app',
+  boutiqueCloudUrl: 'https://gestionnaire-de-vente.vercel.app',
   apps: {
     stock: {
       apkUrl:
@@ -96,6 +98,8 @@ export interface SiteCopy {
       boutiqueTitle: string;
       boutiqueMeta: string;
       boutiqueDesc: string;
+      boutiqueDemoLink: string;
+      boutiqueCloudLink: string;
     };
   };
   hero: {
@@ -113,6 +117,9 @@ export interface SiteCopy {
       title: string;
       desc: string;
       cta: string;
+      downloadCta: string;
+      demoCta: string;
+      cloudLoginCta: string;
     };
     footnote: string;
   };
@@ -132,11 +139,26 @@ export interface SiteCopy {
     audienceLabel: string;
     audienceText: string;
     primaryCta: string;
+    demoCta: string;
+    cloudCta: string;
     secondaryCta: string;
     footnote: string;
     heroAlt: string;
     posAlt: string;
     metrics: { value: string; label: string; detail: string }[];
+    accessModesKicker: string;
+    accessModesTitle: string;
+    accessModesSubtitle: string;
+    accessModes: {
+      id: 'demo' | 'windows' | 'cloud';
+      title: string;
+      subtitle: string;
+      description: string;
+      cta: string;
+      kind: 'external-demo' | 'external-exe' | 'external-cloud';
+      recommended?: boolean;
+    }[];
+    accessModesContactCta: string;
     featuresTitle: string;
     featuresSubtitle: string;
     featureGroups: {
@@ -299,8 +321,12 @@ export interface SiteCopy {
     };
     boutique: {
       tag: string;
+      cloudTag: string;
       formTitle: string;
       formSubtitle: string;
+      modeLabel: string;
+      modeWindows: string;
+      modeCloud: string;
       businessLabel: string;
       businessPlaceholder: string;
       errBusiness: string;
@@ -312,6 +338,7 @@ export interface SiteCopy {
       codeHint: string;
       messagePlaceholder: string;
       emailSubject: (business: string) => string;
+      cloudEmailSubject: (business: string) => string;
     };
     sentTitle: string;
     sentText: (name: string, productTag: string) => string;
@@ -360,9 +387,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           { id: 'ventes', label: '03. Gestion des Ventes' },
         ],
         boutiqueTitle: 'Gestion Boutique',
-        boutiqueMeta: 'Windows 64 bits · Essai 15 jours · Licence à vie',
+        boutiqueMeta: 'Windows · Démo en ligne · Web Cloud',
         boutiqueDesc:
           'Caisse POS, douchette, étiquettes code-barres, commandes, devis et clôture Z.',
+        boutiqueDemoLink: 'Tester la démo',
+        boutiqueCloudLink: 'Accès client Web',
       },
     },
     hero: {
@@ -377,10 +406,13 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         cta: 'Voir la Suite Boulangerie',
       },
       boutiqueCard: {
-        meta: 'Windows 64 bits · Essai 15 jours · Licence à vie',
+        meta: 'Windows · Démo en ligne · Web Cloud',
         title: 'Gestion Boutique',
         desc: 'Logiciel complet de caisse (POS) et gestion de détail : tickets 80/58 mm, stock, étiquettes EAN-13, devis et clôture Z.',
         cta: 'Voir Gestion Boutique',
+        downloadCta: 'Télécharger (.exe — essai 15 j)',
+        demoCta: 'Essayer la démo en ligne',
+        cloudLoginCta: 'Déjà client Web ? Se connecter',
       },
       footnote:
         'Téléchargements directs · Essais gratuits sans engagement · Support direct téléphone, WhatsApp & Telegram',
@@ -464,18 +496,20 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       ],
     },
     boutiqueSection: {
-      kicker: 'Commerces & boutiques de détail · Windows',
-      meta: 'Windows 64 bits · Français · Dinar algérien (DA) · Version 1.0.0',
+      kicker: 'Commerces & boutiques de détail · Windows · Web',
+      meta: 'Windows 64 bits · Démo en ligne · Web Cloud · Français · Dinar algérien (DA) · Version 1.0.0',
       title: 'Gestion Boutique',
       subtitle:
-        'Logiciel de caisse et de gestion complète pour boutiques et commerces de détail — 100 % hors ligne sur Windows, sans abonnement.',
+        'Logiciel de caisse et de gestion complète pour boutiques et commerces de détail — disponible en version Windows hors ligne, en démo interactive et en accès Web Cloud privé.',
       audienceLabel: 'Pensé pour',
       audienceText:
         'Magasins de décoration, prêt-à-porter, quincaillerie, cosmétique, accessoires et boutiques multi-articles.',
-      primaryCta: 'Télécharger l’essai gratuit (15 jours — Windows .exe)',
-      secondaryCta: 'Demander une licence à vie',
+      primaryCta: 'Télécharger (.exe — essai 15 j)',
+      demoCta: 'Essayer la démo en ligne',
+      cloudCta: 'Espace Web Cloud',
+      secondaryCta: 'Demander une licence à vie ou un accès Web',
       footnote:
-        'Installateur Windows .exe prêt à l’emploi · Données de démo incluses pour tester en 2 minutes',
+        'Installateur Windows .exe prêt à l’emploi · Démo en ligne sans compte · Espace Web privé sur invitation',
       heroAlt:
         'Intérieur moderne d’une boutique de décoration avec comptoir de caisse, ordinateur et douchette code-barres',
       posAlt:
@@ -487,9 +521,9 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           detail: 'Aucune donnée perdue ensuite',
         },
         {
-          value: 'À vie',
-          label: 'Licence paiement unique',
-          detail: 'Zéro abonnement mensuel',
+          value: '3 modes',
+          label: 'Windows · Démo · Web',
+          detail: 'Selon votre besoin terrain',
         },
         {
           value: '80 & 58 mm',
@@ -502,6 +536,41 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           detail: '4 formats d’étiquettes',
         },
       ],
+      accessModesKicker: '3 modes d’accès',
+      accessModesTitle: 'Choisissez la formule adaptée à votre boutique.',
+      accessModesSubtitle:
+        'Testez immédiatement dans le navigateur, installez la version Windows hors ligne sur votre PC ou demandez votre espace Web privé synchronisé.',
+      accessModes: [
+        {
+          id: 'demo',
+          title: 'Démo en ligne (gratuite, immédiate)',
+          subtitle: 'Navigateur · Sans installation · Sans compte',
+          description:
+            'Testez l’application directement dans le navigateur sans rien installer ni créer de compte. Mode bac à sable : les données d’exemple sont réinitialisées à chaque actualisation, les exports sont désactivés et les tickets portent la mention « DÉMO ».',
+          cta: 'Essayer la démo en ligne',
+          kind: 'external-demo',
+        },
+        {
+          id: 'windows',
+          title: 'Windows .exe (100 % hors ligne)',
+          subtitle: 'Recommandé · Essai 15 jours · Licence à vie',
+          description:
+            'Logiciel installé directement sur votre PC, sans dépendance à Internet et sans abonnement mensuel. Essai gratuit de 15 jours, vos vraies données restent sur votre ordinateur, impression réelle des tickets (80/58 mm) et étiquettes code-barres, puis activation unique à vie.',
+          cta: 'Télécharger (.exe — essai 15 j)',
+          kind: 'external-exe',
+          recommended: true,
+        },
+        {
+          id: 'cloud',
+          title: 'Web Cloud (accès client privé, sur invitation)',
+          subtitle: 'PC, tablette & téléphone · Synchronisation en ligne',
+          description:
+            'La version complète accessible depuis n’importe quel appareil (PC, tablette ou téléphone) avec sauvegarde et synchronisation automatiques en ligne. Chaque boutique dispose de son propre espace sécurisé et strictement isolé, créé manuellement par IntriMind (aucune inscription publique). Idéal pour les commerçants qui veulent consulter leurs ventes, stock et commandes à distance ou travailler sur plusieurs appareils.',
+          cta: 'Accès client Web',
+          kind: 'external-cloud',
+        },
+      ],
+      accessModesContactCta: 'Demander une licence à vie ou un accès Web',
       featuresTitle: 'Tout ce qu’il faut pour piloter votre boutique au quotidien.',
       featuresSubtitle:
         'Chaque module est intégré dans le même logiciel Windows, prêt à fonctionner dès l’installation avec votre matériel habituel.',
@@ -886,9 +955,13 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       },
       boutique: {
         tag: '[DEMANDE : Gestion Boutique — Windows]',
-        formTitle: 'Demander une licence à vie — Gestion Boutique',
+        cloudTag: '[DEMANDE : Gestion Boutique — Accès Web Cloud]',
+        formTitle: 'Demander une licence à vie ou un accès Web',
         formSubtitle:
-          'Indiquez les infos de votre commerce et votre Code Appareil Windows : le message envoyé portera automatiquement la mention Gestion Boutique.',
+          'Choisissez le mode souhaité (Windows hors ligne ou Web Cloud sur invitation) et indiquez les infos de votre commerce : le message envoyé mentionnera clairement votre choix.',
+        modeLabel: 'Mode souhaité',
+        modeWindows: 'Windows .exe (licence à vie hors ligne)',
+        modeCloud: 'Web Cloud (accès client privé, sur invitation)',
         businessLabel: 'Nom de la boutique',
         businessPlaceholder: 'Décor Home / Boutique El Amal',
         errBusiness: 'Veuillez saisir le nom de votre boutique.',
@@ -900,9 +973,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         codeHint:
           'Nécessaire uniquement pour générer votre clé d’activation à vie liée à votre PC.',
         messagePlaceholder:
-          'Questions sur la douchette, l’imprimante 80/58 mm ou la licence...',
+          'Questions sur la douchette, l’imprimante 80/58 mm, la licence ou l’espace Web...',
         emailSubject: (business) =>
           `[Gestion Boutique] Licence à vie — ${business}`,
+        cloudEmailSubject: (business) =>
+          `[Gestion Boutique] Accès Web Cloud — ${business}`,
       },
       sentTitle: 'Votre message est prêt',
       sentText: (name, productTag) =>
@@ -951,9 +1026,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           { id: 'ventes', label: '03. تسيير المبيعات (Ventes)' },
         ],
         boutiqueTitle: 'Gestion Boutique',
-        boutiqueMeta: 'ويندوز 64 بت · تجربة 15 يوماً · رخصة مدى الحياة',
+        boutiqueMeta: 'ويندوز · تجربة مباشرة · Web Cloud',
         boutiqueDesc:
           'برنامج كاشير (POS)، قارئ باركود، طباعة ملصقات، طلبيات، عروض أسعار وإغلاق الصندوق Z.',
+        boutiqueDemoLink: 'جرّب النسخة التجريبية',
+        boutiqueCloudLink: 'دخول عملاء الويب',
       },
     },
     hero: {
@@ -968,10 +1045,13 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         cta: 'اكتشف باقة المخابز',
       },
       boutiqueCard: {
-        meta: 'ويندوز 64 بت · تجربة 15 يوماً · رخصة مدى الحياة',
+        meta: 'ويندوز · تجربة مباشرة · Web Cloud',
         title: 'Gestion Boutique',
         desc: 'برنامج كاشير وتسيير كامل للمحلات: تذاكر 80/58 مم، المخزون، باركود EAN-13، الطلبيات وإغلاق الصندوق.',
         cta: 'اكتشف Gestion Boutique',
+        downloadCta: 'تحميل (.exe — تجربة 15 يوماً)',
+        demoCta: 'جرّب العرض التفاعلي عبر المتصفح',
+        cloudLoginCta: 'لديك حساب ويب؟ تسجيل الدخول',
       },
       footnote:
         'تحميل مباشر · تجارب مجانية بدون التزام · دعم مباشر عبر الهاتف وواتساب وتيليجرام',
@@ -1052,18 +1132,20 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       ],
     },
     boutiqueSection: {
-      kicker: 'المحلات والتجارة بالتجزئة · ويندوز',
-      meta: 'ويندوز 64 بت · واجهة بالفرنسية · الدينار الجزائري (د.ج) · الإصدار 1.0.0',
+      kicker: 'المحلات والتجارة بالتجزئة · ويندوز · ويب',
+      meta: 'ويندوز 64 بت · عرض مباشر · Web Cloud · واجهة بالفرنسية · الدينار الجزائري (د.ج) · الإصدار 1.0.0',
       title: 'Gestion Boutique',
       subtitle:
-        'برنامج كاشير وتسيير شامل للمحلات ونقاط البيع بالتجزئة — يعمل 100% بدون إنترنت على ويندوز وبدون أي اشتراك شهري.',
+        'برنامج كاشير وتسيير شامل للمحلات ونقاط البيع بالتجزئة — متوفر بنسخة ويندوز بدون إنترنت، وعرض تفاعلي مباشر، ونسخة Web Cloud خاصة للعملاء.',
       audienceLabel: 'موجه إلى',
       audienceText:
         'محلات الديكور، الملابس الجاهزة، الخردوات، مستحضرات التجميل، الإكسسوارات والمحلات متعددة المنتجات.',
-      primaryCta: 'تحميل التجربة المجانية (15 يوماً — Windows .exe)',
-      secondaryCta: 'طلب رخصة مدى الحياة',
+      primaryCta: 'تحميل (.exe — تجربة 15 يوماً)',
+      demoCta: 'جرّب العرض التفاعلي عبر المتصفح',
+      cloudCta: 'فضاء عملاء الويب',
+      secondaryCta: 'طلب رخصة مدى الحياة أو حساب ويب',
       footnote:
-        'مثبّت ويندوز .exe جاهز للتشغيل · يتضمن بيانات تجريبية للاختبار خلال دقيقتين',
+        'مثبّت ويندوز .exe جاهز للتشغيل · عرض تفاعلي بدون حساب · مساحة ويب خاصة بدعوة من IntriMind',
       heroAlt:
         'واجهة محل ديكور عصري مع منضدة كاشير وحاسوب وقارئ باركود',
       posAlt:
@@ -1075,9 +1157,9 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           detail: 'بدون فقدان أي بيانات بعدها',
         },
         {
-          value: 'مدى الحياة',
-          label: 'دفعة واحدة فقط',
-          detail: 'بدون اشتراك شهري',
+          value: '3 خيارات',
+          label: 'ويندوز · ديمو · ويب',
+          detail: 'حسب احتياجات محلك',
         },
         {
           value: '80 و 58 مم',
@@ -1090,6 +1172,41 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           detail: '4 مقاسات جاهزة للطباعة',
         },
       ],
+      accessModesKicker: '3 طرق للاستخدام',
+      accessModesTitle: 'اختر الصيغة الأنسب لمحلك التجاري.',
+      accessModesSubtitle:
+        'جرّب البرنامج فوراً في المتصفح، أو ثبّت نسخة ويندوز بدون إنترنت على حاسوبك، أو اطلب مساحة ويب خاصة ومزامَنة.',
+      accessModes: [
+        {
+          id: 'demo',
+          title: 'عرض تفاعلي مباشر (مجاني وفوري)',
+          subtitle: 'المتصفح · بدون تثبيت · بدون حساب',
+          description:
+            'جرّب البرنامج مباشرة عبر المتصفح دون الحاجة لأي تثبيت أو إنشاء حساب. وضع تجريبي معزول: تتم إعادة ضبط البيانات عند تحديث الصفحة، التصدير معطّل والتذاكر تحمل عبارة « DÉMO ».',
+          cta: 'جرّب العرض التفاعلي عبر المتصفح',
+          kind: 'external-demo',
+        },
+        {
+          id: 'windows',
+          title: 'نسخة ويندوز .exe (100% بدون إنترنت)',
+          subtitle: 'موصى به · تجربة 15 يوماً · رخصة مدى الحياة',
+          description:
+            'برنامج مثبّت مباشرة على حاسوبك، بدون اعتماد على الإنترنت وبدون اشتراك شهري. تجربة مجانية لمدة 15 يوماً، تبقى بياناتك الحقيقية على جهازك مع طباعة فعلية للتذاكر (80/58 مم) وملصقات الباركود، ثم تفعيل واحد مدى الحياة.',
+          cta: 'تحميل (.exe — تجربة 15 يوماً)',
+          kind: 'external-exe',
+          recommended: true,
+        },
+        {
+          id: 'cloud',
+          title: 'Web Cloud (دخول خاص للعملاء بدعوة)',
+          subtitle: 'حاسوب، لوحي وهاتف · مزامنة تلقائية',
+          description:
+            'النسخة الكاملة متاحة من أي جهاز (حاسوب، جهاز لوحي أو هاتف) مع حفظ ومزامنة تلقائية عبر الإنترنت. لكل محل مساحته الخاصة الآمنة والمعزولة تماماً، يتم إنشاؤها يدوياً من طرف IntriMind (بدون تسجيل عام). مثالية للتجار الذين يرغبون في متابعة المبيعات والمخزون والطلبيات عن بُعد أو العمل على عدة أجهزة.',
+          cta: 'دخول عملاء الويب',
+          kind: 'external-cloud',
+        },
+      ],
+      accessModesContactCta: 'طلب رخصة مدى الحياة أو حساب ويب',
       featuresTitle: 'كل ما تحتاجه لتسيير محلك التجاري يومياً.',
       featuresSubtitle:
         'جميع الوظائف مدمجة في برنامج واحد على ويندوز ويعمل مباشرة مع أجهزتك المعتادة.',
@@ -1472,9 +1589,13 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       },
       boutique: {
         tag: '[طلب ترخيص : Gestion Boutique — Windows]',
-        formTitle: 'طلب رخصة مدى الحياة — Gestion Boutique',
+        cloudTag: '[طلب حساب : Gestion Boutique — Web Cloud]',
+        formTitle: 'طلب رخصة مدى الحياة أو حساب ويب',
         formSubtitle:
-          'أدخل بيانات محلك ورمز الجهاز على ويندوز: ستحمل الرسالة تلقائياً اسم برنامج Gestion Boutique.',
+          'اختر الصيغة المطلوبة (نسخة ويندوز بدون إنترنت أو Web Cloud بدعوة خاصة) وأدخل بيانات محلك: ستحمل الرسالة اختيارك بوضوح.',
+        modeLabel: 'الصيغة المطلوبة',
+        modeWindows: 'نسخة ويندوز .exe (رخصة مدى الحياة بدون إنترنت)',
+        modeCloud: 'Web Cloud (دخول خاص للعملاء بدعوة)',
         businessLabel: 'اسم المحل أو البوتيك',
         businessPlaceholder: 'محل ديكور أو بوتيك الأمل',
         errBusiness: 'يرجى كتابة اسم المحل.',
@@ -1486,9 +1607,11 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         codeHint:
           'يُطلب فقط لتوليد مفتاح التفعيل مدى الحياة المرتبط بحاسوبك.',
         messagePlaceholder:
-          'استفسار حول قارئ الباركود أو طابعة التذاكر 80/58 مم أو الرخصة...',
+          'استفسار حول قارئ الباركود أو طابعة التذاكر 80/58 مم أو الرخصة أو حساب الويب...',
         emailSubject: (business) =>
           `[Gestion Boutique] رخصة مدى الحياة — ${business}`,
+        cloudEmailSubject: (business) =>
+          `[Gestion Boutique] حساب Web Cloud — ${business}`,
       },
       sentTitle: 'طلبك جاهز للإرسال',
       sentText: (name, productTag) =>

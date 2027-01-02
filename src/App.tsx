@@ -153,6 +153,7 @@ export default function App() {
             copy={copy}
             onGoHome={() => navigate('home')}
             onGoBakery={() => navigate('boulangerie')}
+            onGoContact={() => navigate('contact')}
           />
         )}
 

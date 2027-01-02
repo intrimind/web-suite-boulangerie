@@ -1,5 +1,5 @@
-import { ArrowRight } from 'lucide-react';
-import { ASSETS, Lang, SiteCopy } from '../data/translations';
+import { ArrowRight, Download, ExternalLink } from 'lucide-react';
+import { ASSETS, LINKS, Lang, SiteCopy } from '../data/translations';
 import { ResilientImage } from '../components/ResilientImage';
 import { FaqSection } from '../components/FaqSection';
 
@@ -97,26 +97,69 @@ export function HomePage({
                   <p className="text-xs font-medium text-[#1F3A32] mb-2">
                     {copy.hero.boutiqueCard.meta}
                   </p>
-                  <h2 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-[#18181B]">
-                    {copy.hero.boutiqueCard.title}
-                  </h2>
+                  <button
+                    type="button"
+                    onClick={onNavigateBoutique}
+                    className="text-start hover:text-[#1F3A32] transition-colors"
+                  >
+                    <h2 className="font-display text-2xl md:text-3xl font-semibold tracking-tight text-inherit">
+                      {copy.hero.boutiqueCard.title}
+                    </h2>
+                  </button>
                   <p className="text-sm md:text-base text-[#52525B] leading-relaxed mt-3">
                     {copy.hero.boutiqueCard.desc}
                   </p>
                 </div>
               </div>
-              <div className="px-7 md:px-8 pb-7 md:pb-8">
-                <button
-                  type="button"
-                  onClick={onNavigateBoutique}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors min-h-[44px]"
-                >
-                  <span>{copy.hero.boutiqueCard.cta}</span>
-                  <ArrowRight
-                    className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`}
-                    strokeWidth={1.75}
-                  />
-                </button>
+              <div className="px-7 md:px-8 pb-7 md:pb-8 space-y-3">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                  <a
+                    href={LINKS.boutiqueExeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors min-h-[44px]"
+                  >
+                    <Download className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                    <span>{copy.hero.boutiqueCard.downloadCta}</span>
+                  </a>
+                  <a
+                    href={LINKS.boutiqueDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#18181B] bg-white border border-[#E4E2DC] hover:bg-[#F2F1ED] rounded-lg transition-colors min-h-[44px]"
+                  >
+                    <span>{copy.hero.boutiqueCard.demoCta}</span>
+                    <ExternalLink
+                      className="w-3.5 h-3.5 text-[#52525B] shrink-0"
+                      strokeWidth={1.75}
+                    />
+                  </a>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-1">
+                  <a
+                    href={LINKS.boutiqueCloudUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] hover:text-[#1F3A32] hover:underline underline-offset-4"
+                  >
+                    <span>{copy.hero.boutiqueCard.cloudLoginCta}</span>
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                      strokeWidth={1.75}
+                    />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={onNavigateBoutique}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#1F3A32] hover:underline underline-offset-4"
+                  >
+                    <span>{copy.hero.boutiqueCard.cta}</span>
+                    <ArrowRight
+                      className={`w-3.5 h-3.5 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                </div>
               </div>
             </article>
           </div>

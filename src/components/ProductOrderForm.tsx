@@ -54,6 +54,7 @@ export function ProductOrderForm({
   const [bakeryCode, setBakeryCode] = useState('');
 
   // Boutique-only fields
+  const [boutiqueMode, setBoutiqueMode] = useState<'windows' | 'cloud'>('windows');
   const [boutiqueName, setBoutiqueName] = useState('');
   const [boutiqueActivity, setBoutiqueActivity] = useState('');
   const [boutiquePcCount, setBoutiquePcCount] = useState(1);
@@ -121,14 +122,22 @@ export function ProductOrderForm({
       });
     } else {
       setSubmitted({
-        productTag: copy.boutique.tag,
+        productTag:
+          boutiqueMode === 'cloud' ? copy.boutique.cloudTag : copy.boutique.tag,
         fullName: fullName.trim(),
         businessName: boutiqueName.trim(),
         phone: phone.trim(),
-        apps: ['Gestion Boutique'],
+        apps: [
+          boutiqueMode === 'cloud'
+            ? 'Gestion Boutique — Web Cloud'
+            : 'Gestion Boutique — Windows',
+        ],
         activity: boutiqueActivity.trim() || undefined,
-        deviceCount: Math.max(1, boutiquePcCount),
-        deviceCode: boutiqueDeviceCode.trim() || undefined,
+        deviceCount: boutiqueMode === 'cloud' ? 1 : Math.max(1, boutiquePcCount),
+        deviceCode:
+          boutiqueMode === 'windows'
+            ? boutiqueDeviceCode.trim() || undefined
+            : undefined,
         message: message.trim(),
       });
     }
@@ -167,12 +176,18 @@ export function ProductOrderForm({
         ? [
             submitted.productTag,
             'السلام عليكم Intrimind،',
-            'البرنامج: Gestion Boutique (Windows)',
+            `الصيغة: ${
+              submitted.productTag === copy.boutique.cloudTag
+                ? 'Gestion Boutique — Web Cloud'
+                : 'Gestion Boutique — Windows'
+            }`,
             `الاسم: ${submitted.fullName}`,
             `المحل / البوتيك: ${submitted.businessName}`,
             submitted.activity ? `نوع النشاط: ${submitted.activity}` : '',
             `الهاتف: ${submitted.phone}`,
-            `عدد حواسيب Windows: ${submitted.deviceCount}`,
+            submitted.productTag !== copy.boutique.cloudTag
+              ? `عدد حواسيب Windows: ${submitted.deviceCount}`
+              : '',
             submitted.deviceCode
               ? `رمز الجهاز (Code Appareil): ${submitted.deviceCode}`
               : '',
@@ -183,12 +198,18 @@ export function ProductOrderForm({
         : [
             submitted.productTag,
             'Bonjour Intrimind,',
-            'Logiciel : Gestion Boutique (Windows)',
+            `Mode : ${
+              submitted.productTag === copy.boutique.cloudTag
+                ? 'Gestion Boutique — Web Cloud'
+                : 'Gestion Boutique — Windows'
+            }`,
             `Nom : ${submitted.fullName}`,
             `Boutique : ${submitted.businessName}`,
             submitted.activity ? `Activité : ${submitted.activity}` : '',
             `Téléphone : ${submitted.phone}`,
-            `PC Windows : ${submitted.deviceCount}`,
+            submitted.productTag !== copy.boutique.cloudTag
+              ? `PC Windows : ${submitted.deviceCount}`
+              : '',
             submitted.deviceCode ? `Code Appareil : ${submitted.deviceCode}` : '',
             submitted.message ? `Message : ${submitted.message}` : '',
           ]
@@ -199,6 +220,8 @@ export function ProductOrderForm({
   const emailSubject = submitted
     ? category === 'bakery'
       ? copy.bakery.emailSubject(submitted.businessName, submitted.apps.join(', '))
+      : submitted.productTag === copy.boutique.cloudTag
+      ? copy.boutique.cloudEmailSubject(submitted.businessName)
       : copy.boutique.emailSubject(submitted.businessName)
     : '';
 
@@ -251,7 +274,9 @@ export function ProductOrderForm({
             {sectionCopy.formSubtitle}
           </p>
           <p className="text-xs font-mono text-[#71717A] mt-4 pt-4 border-t border-[#E4E2DC]">
-            {sectionCopy.tag}
+            {category === 'boutique' && boutiqueMode === 'cloud'
+              ? copy.boutique.cloudTag
+              : sectionCopy.tag}
           </p>
         </div>
 
@@ -493,6 +518,36 @@ export function ProductOrderForm({
                 </>
               ) : (
                 <>
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-medium text-[#18181B]">
+                      {copy.boutique.modeLabel}
+                    </legend>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setBoutiqueMode('windows')}
+                        className={`px-3.5 py-2.5 rounded-lg border text-sm text-start transition-colors min-h-[44px] ${
+                          boutiqueMode === 'windows'
+                            ? 'bg-[#E9EEEB] border-[#1F3A32]/40 text-[#18181B] font-medium'
+                            : 'bg-white border-[#E4E2DC] text-[#52525B] hover:bg-[#F2F1ED]'
+                        }`}
+                      >
+                        {copy.boutique.modeWindows}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setBoutiqueMode('cloud')}
+                        className={`px-3.5 py-2.5 rounded-lg border text-sm text-start transition-colors min-h-[44px] ${
+                          boutiqueMode === 'cloud'
+                            ? 'bg-[#E9EEEB] border-[#1F3A32]/40 text-[#18181B] font-medium'
+                            : 'bg-white border-[#E4E2DC] text-[#52525B] hover:bg-[#F2F1ED]'
+                        }`}
+                      >
+                        {copy.boutique.modeCloud}
+                      </button>
+                    </div>
+                  </fieldset>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -540,50 +595,54 @@ export function ProductOrderForm({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="sm:col-span-2">
-                      <label
-                        htmlFor={`${id}-code`}
-                        className="block text-sm font-medium text-[#18181B] mb-1.5"
-                      >
-                        {copy.boutique.codeLabel}
-                      </label>
-                      <input
-                        id={`${id}-code`}
-                        type="text"
-                        dir="ltr"
-                        value={boutiqueDeviceCode}
-                        onChange={(e) => setBoutiqueDeviceCode(e.target.value)}
-                        placeholder={copy.boutique.codePlaceholder}
-                        className="w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-[#E4E2DC] rounded-lg text-[#18181B] placeholder:text-[#71717A]/70 focus:border-[#1F3A32] transition-colors text-start"
-                      />
-                      <p className="text-xs text-[#71717A] mt-1">
-                        {copy.boutique.codeHint}
-                      </p>
-                    </div>
+                  {boutiqueMode === 'windows' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor={`${id}-code`}
+                          className="block text-sm font-medium text-[#18181B] mb-1.5"
+                        >
+                          {copy.boutique.codeLabel}
+                        </label>
+                        <input
+                          id={`${id}-code`}
+                          type="text"
+                          dir="ltr"
+                          value={boutiqueDeviceCode}
+                          onChange={(e) =>
+                            setBoutiqueDeviceCode(e.target.value)
+                          }
+                          placeholder={copy.boutique.codePlaceholder}
+                          className="w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-[#E4E2DC] rounded-lg text-[#18181B] placeholder:text-[#71717A]/70 focus:border-[#1F3A32] transition-colors text-start"
+                        />
+                        <p className="text-xs text-[#71717A] mt-1">
+                          {copy.boutique.codeHint}
+                        </p>
+                      </div>
 
-                    <div>
-                      <label
-                        htmlFor={`${id}-pcs`}
-                        className="block text-sm font-medium text-[#18181B] mb-1.5"
-                      >
-                        {copy.boutique.pcsLabel}
-                      </label>
-                      <input
-                        id={`${id}-pcs`}
-                        type="number"
-                        min={1}
-                        max={20}
-                        value={boutiquePcCount}
-                        onChange={(e) =>
-                          setBoutiquePcCount(
-                            Math.max(1, parseInt(e.target.value, 10) || 1)
-                          )
-                        }
-                        className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-[#E4E2DC] rounded-lg text-[#18181B] focus:border-[#1F3A32] transition-colors"
-                      />
+                      <div>
+                        <label
+                          htmlFor={`${id}-pcs`}
+                          className="block text-sm font-medium text-[#18181B] mb-1.5"
+                        >
+                          {copy.boutique.pcsLabel}
+                        </label>
+                        <input
+                          id={`${id}-pcs`}
+                          type="number"
+                          min={1}
+                          max={20}
+                          value={boutiquePcCount}
+                          onChange={(e) =>
+                            setBoutiquePcCount(
+                              Math.max(1, parseInt(e.target.value, 10) || 1)
+                            )
+                          }
+                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums bg-white border border-[#E4E2DC] rounded-lg text-[#18181B] focus:border-[#1F3A32] transition-colors"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </>
               )}
 

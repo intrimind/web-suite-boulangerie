@@ -5,9 +5,13 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Cloud,
   Download,
+  ExternalLink,
   KeyRound,
   Maximize2,
+  Monitor,
+  Play,
   X,
 } from 'lucide-react';
 import { ASSETS, LINKS, Lang, SiteCopy } from '../data/translations';
@@ -19,6 +23,7 @@ interface BoutiquePageProps {
   copy: SiteCopy;
   onGoHome: () => void;
   onGoBakery: () => void;
+  onGoContact: () => void;
 }
 
 export function BoutiquePage({
@@ -26,6 +31,7 @@ export function BoutiquePage({
   copy,
   onGoHome,
   onGoBakery,
+  onGoContact,
 }: BoutiquePageProps) {
   const section = copy.boutiqueSection;
   const [activeScreenIdx, setActiveScreenIdx] = useState<number | null>(null);
@@ -107,7 +113,7 @@ export function BoutiquePage({
                 {section.audienceText}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
                 <a
                   href={LINKS.boutiqueExeUrl}
                   target="_blank"
@@ -117,17 +123,27 @@ export function BoutiquePage({
                   <Download className="w-4 h-4 shrink-0" strokeWidth={1.75} />
                   <span>{section.primaryCta}</span>
                 </a>
-                <button
-                  type="button"
-                  onClick={scrollToOrder}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#18181B] bg-white border border-[#E4E2DC] hover:bg-[#F2F1ED] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                <a
+                  href={LINKS.boutiqueDemoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#18181B] bg-white border border-[#E4E2DC] hover:bg-[#F2F1ED] rounded-lg transition-colors min-h-[44px]"
                 >
-                  <KeyRound
+                  <Play
                     className="w-4 h-4 shrink-0 text-[#1F3A32]"
                     strokeWidth={1.75}
                   />
-                  <span>{section.secondaryCta}</span>
-                </button>
+                  <span>{section.demoCta}</span>
+                </a>
+                <a
+                  href={LINKS.boutiqueCloudUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#1F3A32] bg-[#E9EEEB] hover:bg-[#DCE4DF] border border-[#1F3A32]/20 rounded-lg transition-colors min-h-[44px]"
+                >
+                  <Cloud className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                  <span>{section.cloudCta}</span>
+                </a>
               </div>
 
               <p className="mt-5 text-xs text-[#71717A]">{section.footnote}</p>
@@ -158,6 +174,111 @@ export function BoutiquePage({
                 <div className="text-xs text-[#71717A]">{m.detail}</div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3 Access Modes Comparison */}
+      <section className="py-20 md:py-24 bg-white border-b border-[#E4E2DC]">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="max-w-2xl mb-12">
+            <p className="text-sm font-medium text-[#1F3A32] mb-2">
+              {section.accessModesKicker}
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-[#18181B] text-balance">
+              {section.accessModesTitle}
+            </h2>
+            <p className="text-sm md:text-base text-[#52525B] mt-3 leading-relaxed">
+              {section.accessModesSubtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            {section.accessModes.map((mode) => {
+              const href =
+                mode.kind === 'external-demo'
+                  ? LINKS.boutiqueDemoUrl
+                  : mode.kind === 'external-exe'
+                  ? LINKS.boutiqueExeUrl
+                  : LINKS.boutiqueCloudUrl;
+              const Icon =
+                mode.kind === 'external-demo'
+                  ? Play
+                  : mode.kind === 'external-exe'
+                  ? Monitor
+                  : Cloud;
+              const isPrimary = Boolean(mode.recommended);
+
+              return (
+                <article
+                  key={mode.id}
+                  className={`rounded-xl border p-6 md:p-7 flex flex-col justify-between ${
+                    isPrimary
+                      ? 'bg-[#FAFAF8] border-[#1F3A32]/45'
+                      : 'bg-white border-[#E4E2DC]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center gap-2.5 text-[#1F3A32] mb-4">
+                      <Icon className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+                      <span className="text-xs font-medium text-[#52525B]">
+                        {mode.subtitle}
+                      </span>
+                    </div>
+                    <h3 className="font-display text-xl font-semibold tracking-tight text-[#18181B]">
+                      {mode.title}
+                    </h3>
+                    <p className="text-sm text-[#52525B] leading-relaxed mt-3">
+                      {mode.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-7 pt-5 border-t border-[#E4E2DC]">
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors min-h-[44px] ${
+                        isPrimary
+                          ? 'text-white bg-[#1F3A32] hover:bg-[#172B25]'
+                          : 'text-[#18181B] bg-[#FAFAF8] border border-[#E4E2DC] hover:bg-[#F2F1ED]'
+                      }`}
+                    >
+                      {mode.kind === 'external-exe' ? (
+                        <Download
+                          className="w-4 h-4 shrink-0"
+                          strokeWidth={1.75}
+                        />
+                      ) : (
+                        <ExternalLink
+                          className="w-4 h-4 shrink-0"
+                          strokeWidth={1.75}
+                        />
+                      )}
+                      <span>{mode.cta}</span>
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="mt-10 flex justify-start sm:justify-center">
+            <button
+              type="button"
+              onClick={onGoContact}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-medium text-[#18181B] bg-[#F2F1ED] hover:bg-[#E8E6E0] border border-[#E4E2DC] rounded-lg transition-colors min-h-[44px]"
+            >
+              <KeyRound
+                className="w-4 h-4 text-[#1F3A32] shrink-0"
+                strokeWidth={1.75}
+              />
+              <span>{section.accessModesContactCta}</span>
+              <ArrowRight
+                className={`w-4 h-4 shrink-0 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                strokeWidth={1.75}
+              />
+            </button>
           </div>
         </div>
       </section>

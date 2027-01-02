@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Globe, Menu, X } from 'lucide-react';
-import { AppId, Lang, SiteCopy } from '../data/translations';
+import { ArrowRight, ChevronDown, Globe, Menu, X } from 'lucide-react';
+import { AppId, LINKS, Lang, SiteCopy } from '../data/translations';
 
 export type PageRoute = 'home' | 'boulangerie' | 'boutique' | 'contact';
 
@@ -150,23 +150,53 @@ export function Header({
 
                 <div className="my-1.5 border-t border-[#E4E2DC]" />
 
-                {/* Gestion Boutique page */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => go('boutique')}
-                  className="w-full text-start p-2.5 rounded-lg hover:bg-[#E9EEEB]/50 transition-colors"
-                >
-                  <div className="font-display text-sm font-semibold text-[#18181B]">
-                    {copy.dropdown.boutiqueTitle}
+                {/* Gestion Boutique page + quick Demo & Web Cloud links */}
+                <div className="p-2.5 rounded-lg hover:bg-[#E9EEEB]/45 transition-colors">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => go('boutique')}
+                    className="w-full text-start"
+                  >
+                    <div className="font-display text-sm font-semibold text-[#18181B]">
+                      {copy.dropdown.boutiqueTitle}
+                    </div>
+                    <div className="text-xs text-[#1F3A32] font-medium mt-0.5">
+                      {copy.dropdown.boutiqueMeta}
+                    </div>
+                    <p className="text-xs text-[#52525B] leading-relaxed mt-1">
+                      {copy.dropdown.boutiqueDesc}
+                    </p>
+                  </button>
+                  <div className="mt-2.5 pt-2 border-t border-[#E4E2DC]/80 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <a
+                      href={LINKS.boutiqueDemoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setDropdownOpen(false)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1F3A32] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                    >
+                      <span>{copy.dropdown.boutiqueDemoLink}</span>
+                      <ArrowRight
+                        className={`w-3 h-3 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                        strokeWidth={1.75}
+                      />
+                    </a>
+                    <a
+                      href={LINKS.boutiqueCloudUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setDropdownOpen(false)}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#52525B] hover:text-[#18181B] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                    >
+                      <span>{copy.dropdown.boutiqueCloudLink}</span>
+                      <ArrowRight
+                        className={`w-3 h-3 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                        strokeWidth={1.75}
+                      />
+                    </a>
                   </div>
-                  <div className="text-xs text-[#1F3A32] font-medium mt-0.5">
-                    {copy.dropdown.boutiqueMeta}
-                  </div>
-                  <p className="text-xs text-[#52525B] leading-relaxed mt-1">
-                    {copy.dropdown.boutiqueDesc}
-                  </p>
-                </button>
+                </div>
               </div>
             )}
           </div>
@@ -285,18 +315,48 @@ export function Header({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => go('boutique')}
-                    className="text-start w-full pt-2 border-t border-[#E4E2DC]/60"
-                  >
-                    <div className="text-sm font-semibold text-[#18181B]">
-                      {copy.dropdown.boutiqueTitle}
+                  <div className="pt-2 border-t border-[#E4E2DC]/60 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => go('boutique')}
+                      className="text-start w-full"
+                    >
+                      <div className="text-sm font-semibold text-[#18181B]">
+                        {copy.dropdown.boutiqueTitle}
+                      </div>
+                      <div className="text-xs text-[#1F3A32]">
+                        {copy.dropdown.boutiqueMeta}
+                      </div>
+                    </button>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 ps-2">
+                      <a
+                        href={LINKS.boutiqueDemoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileOpen(false)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#1F3A32] py-1"
+                      >
+                        <span>{copy.dropdown.boutiqueDemoLink}</span>
+                        <ArrowRight
+                          className={`w-3 h-3 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                          strokeWidth={1.75}
+                        />
+                      </a>
+                      <a
+                        href={LINKS.boutiqueCloudUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMobileOpen(false)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#52525B] py-1"
+                      >
+                        <span>{copy.dropdown.boutiqueCloudLink}</span>
+                        <ArrowRight
+                          className={`w-3 h-3 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                          strokeWidth={1.75}
+                        />
+                      </a>
                     </div>
-                    <div className="text-xs text-[#1F3A32]">
-                      {copy.dropdown.boutiqueMeta}
-                    </div>
-                  </button>
+                  </div>
                 </div>
               )}
             </div>
