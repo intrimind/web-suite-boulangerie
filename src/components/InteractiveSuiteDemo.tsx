@@ -378,7 +378,7 @@ export function InteractiveSuiteDemo({
   return (
     <section
       id="apercu"
-      className="py-20 md:py-24 border-t border-[#E4E2DC] bg-[#F2F1ED]/60"
+      className="py-20 md:py-24 border-t border-[#E4E2DC] bg-[#F2F1ED]/60 scroll-mt-16"
     >
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">

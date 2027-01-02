@@ -76,14 +76,19 @@ export interface BoutiqueScreenItem {
 }
 
 export interface SiteCopy {
+  pageTitle: string;
   nav: {
+    home: string;
     apps: string;
+    faq: string;
     install: string;
     contact: string;
     cta: string;
     langSwitchLabel: string;
     openMenu: string;
     closeMenu: string;
+    mainNavLabel: string;
+    mobileNavLabel: string;
     dropdown: {
       bakeryTitle: string;
       bakeryMeta: string;
@@ -115,6 +120,7 @@ export interface SiteCopy {
     kicker: string;
     title: string;
     subtitle: string;
+    requestLicenseLabel: string;
     filters: { id: 'toutes' | AppId; label: string }[];
     items: AppCopy[];
   };
@@ -244,6 +250,12 @@ export interface SiteCopy {
     title: string;
     items: { number: string; title: string; text: string }[];
   };
+  faqSection: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    items: { q: string; a: string }[];
+  };
   contactSection: {
     kicker: string;
     title: string;
@@ -255,31 +267,61 @@ export interface SiteCopy {
     telegramAction: string;
     emailLabel: string;
     formTitle: string;
+    formSubtitle: string;
+    tabs: {
+      bakery: string;
+      bakerySub: string;
+      boutique: string;
+      boutiqueSub: string;
+    };
     fullName: string;
     fullNamePlaceholder: string;
-    bakeryName: string;
-    bakeryNamePlaceholder: string;
     phone: string;
     phonePlaceholder: string;
-    selectedProductsLabel: string;
-    bakeryGroupLabel: string;
-    boutiqueGroupLabel: string;
-    boutiqueOptionLabel: string;
-    deviceCodeHint: string;
     messageLabel: string;
-    messagePlaceholder: string;
     submitBtn: string;
     errName: string;
-    errBakery: string;
     errPhone: string;
     errApps: string;
+    bakery: {
+      tag: string;
+      formTitle: string;
+      formSubtitle: string;
+      businessLabel: string;
+      businessPlaceholder: string;
+      errBusiness: string;
+      appsLabel: string;
+      devicesLabel: string;
+      codeLabel: string;
+      codePlaceholder: string;
+      messagePlaceholder: string;
+      emailSubject: (business: string, apps: string) => string;
+    };
+    boutique: {
+      tag: string;
+      formTitle: string;
+      formSubtitle: string;
+      businessLabel: string;
+      businessPlaceholder: string;
+      errBusiness: string;
+      activityLabel: string;
+      activityPlaceholder: string;
+      pcsLabel: string;
+      codeLabel: string;
+      codePlaceholder: string;
+      codeHint: string;
+      messagePlaceholder: string;
+      emailSubject: (business: string) => string;
+    };
     sentTitle: string;
-    sentText: (name: string, business: string) => string;
+    sentText: (name: string, productTag: string) => string;
     summaryLabel: string;
     sentWhatsappBtn: string;
     sentTelegramBtn: string;
     sentEmailBtn: string;
-    emailSubject: (business: string) => string;
+    copyMessageBtn: string;
+    copiedBtn: string;
+    telegramHint: string;
     newMsgBtn: string;
   };
   videoModal: {
@@ -295,14 +337,20 @@ export interface SiteCopy {
 
 export const TRANSLATIONS: Record<Lang, SiteCopy> = {
   fr: {
+    pageTitle:
+      'Intrimind — Logiciels de gestion hors ligne (Boulangerie & Boutique)',
     nav: {
+      home: 'Accueil',
       apps: 'Applications',
+      faq: 'Questions',
       install: 'Installation',
       contact: 'Contact',
-      cta: 'Commander',
+      cta: 'Contact',
       langSwitchLabel: 'العربية',
       openMenu: 'Ouvrir le menu',
       closeMenu: 'Fermer le menu',
+      mainNavLabel: 'Navigation principale',
+      mobileNavLabel: 'Navigation mobile',
       dropdown: {
         bakeryTitle: 'Suite Boulangerie',
         bakeryMeta: 'Android · Essai gratuit 7 jours',
@@ -311,7 +359,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           { id: 'salaire', label: '02. Gestion des Salaires' },
           { id: 'ventes', label: '03. Gestion des Ventes' },
         ],
-        boutiqueTitle: 'Gestion Boutique (v1.0.0)',
+        boutiqueTitle: 'Gestion Boutique',
         boutiqueMeta: 'Windows 64 bits · Essai 15 jours · Licence à vie',
         boutiqueDesc:
           'Caisse POS, douchette, étiquettes code-barres, commandes, devis et clôture Z.',
@@ -342,6 +390,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       title: 'Trois applications Android pour chaque poste de votre boulangerie.',
       subtitle:
         'Téléchargez chaque APK, profitez de 7 jours d’essai gratuit sur votre appareil, regardez la démo YouTube puis contactez-nous pour activer votre licence.',
+      requestLicenseLabel: 'Activer cette app',
       filters: [
         { id: 'toutes', label: 'Toutes (3)' },
         { id: 'stock', label: 'Stock' },
@@ -416,7 +465,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
     },
     boutiqueSection: {
       kicker: 'Commerces & boutiques de détail · Windows',
-      meta: 'Version 1.0.0 · Windows 64 bits · Interface 100 % en français · Dinar algérien (DA)',
+      meta: 'Windows 64 bits · Français · Dinar algérien (DA) · Version 1.0.0',
       title: 'Gestion Boutique',
       subtitle:
         'Logiciel de caisse et de gestion complète pour boutiques et commerces de détail — 100 % hors ligne sur Windows, sans abonnement.',
@@ -533,7 +582,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         },
       ],
       screensKicker: 'Aperçu réel du logiciel',
-      screensTitle: 'Six captures authentiques de Gestion Boutique v1.0.0.',
+      screensTitle: 'Six captures réelles de Gestion Boutique.',
       screensSubtitle:
         'Interface sombre haute lisibilité (mode clair également inclus) avec données de démonstration. Cliquez sur une capture pour l’agrandir.',
       screensZoomHint: 'Agrandir',
@@ -757,46 +806,115 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         },
       ],
     },
+    faqSection: {
+      kicker: 'Questions fréquentes',
+      title: 'Tout savoir avant d’installer ou d’activer.',
+      subtitle:
+        'Les réponses rapides sur l’essai gratuit, le fonctionnement hors ligne, le matériel compatible et les licences.',
+      items: [
+        {
+          q: 'Que se passe-t-il à la fin des 7 jours (Android) ou 15 jours (Windows) ?',
+          a: 'Aucune donnée n’est supprimée. Votre stock, vos ventes, vos employés et vos clients restent enregistrés sur votre appareil et reprennent immédiatement après l’activation de votre licence.',
+        },
+        {
+          q: 'Faut-il une connexion Internet pour utiliser les logiciels au quotidien ?',
+          a: 'Non. La Suite Boulangerie (Android) et Gestion Boutique (Windows) fonctionnent 100 % hors ligne. Internet n’est utile que pour le téléchargement initial et pour nous contacter lors de l’activation.',
+        },
+        {
+          q: 'Y a-t-il un abonnement mensuel ou annuel ?',
+          a: 'Non. La licence Gestion Boutique (Windows) est un paiement unique à vie, sans mensualité. Contactez-nous sur WhatsApp, téléphone ou Telegram pour connaître le tarif de chaque application selon le nombre d’appareils.',
+        },
+        {
+          q: 'Puis-je utiliser un logiciel sur plusieurs téléphones ou ordinateurs ?',
+          a: 'Chaque licence est liée à un appareil (téléphone Android ou PC Windows via son Code Appareil). Précisez simplement le nombre d’appareils souhaité dans le formulaire de commande.',
+        },
+        {
+          q: 'Quelles imprimantes et douchettes sont compatibles avec Gestion Boutique ?',
+          a: 'Toute douchette code-barres USB standard, les imprimantes de tickets thermiques 80 mm et 58 mm, et les étiquettes code-barres 45×35, 40×20, 50×30 et 60×40 mm. Un test matériel intégré est inclus dans les paramètres.',
+        },
+        {
+          q: 'Comment sauvegarder mes données en toute sécurité ?',
+          a: 'Dans la Suite Boulangerie, exportez vos données au format CSV. Dans Gestion Boutique, utilisez la sauvegarde/restauration locale (fichier JSON) pour copier vos données sur une clé USB ou un disque externe.',
+        },
+      ],
+    },
     contactSection: {
       kicker: 'Commander & activer',
       title: 'Contactez Intrimind pour obtenir vos clés d’activation.',
       subtitle:
-        'Appelez-nous directement ou envoyez votre demande sur WhatsApp, Telegram ou e-mail. Nous vous accompagnons pas à pas lors de l’installation et de l’activation.',
+        'Choisissez le logiciel concerné ci-contre : le formulaire s’adapte automatiquement et le message envoyé mentionne clairement l’application demandée.',
       directPhoneLabel: 'Téléphone / Appel direct',
       whatsappLabel: 'WhatsApp',
       whatsappAction: '07 92 84 84 10',
       telegramLabel: 'Telegram',
       telegramAction: 'Ouvrir @intrimind',
       emailLabel: 'E-mail',
-      formTitle: 'Préparer une demande de commande',
+      formTitle: 'Préparer une demande d’activation',
+      formSubtitle:
+        'Sélectionnez d’abord le produit pour afficher ses champs dédiés.',
+      tabs: {
+        bakery: 'Suite Boulangerie',
+        bakerySub: 'Android · Essai 7 jours',
+        boutique: 'Gestion Boutique',
+        boutiqueSub: 'Windows · Licence à vie',
+      },
       fullName: 'Nom complet',
       fullNamePlaceholder: 'Karim Benali',
-      bakeryName: 'Nom du commerce / boulangerie',
-      bakeryNamePlaceholder: 'Boutique Décor ou Boulangerie de la Place',
       phone: 'Votre téléphone',
       phonePlaceholder: '05 52 14 43 87',
-      selectedProductsLabel: 'Logiciels souhaités',
-      bakeryGroupLabel: 'Suite Boulangerie (Android · 7 jours d’essai)',
-      boutiqueGroupLabel: 'Logiciel Windows (15 jours d’essai · Licence à vie)',
-      boutiqueOptionLabel: 'Gestion Boutique v1.0.0 — Licence à vie (Windows)',
-      deviceCodeHint:
-        'Si vous demandez une licence Gestion Boutique, vous pouvez indiquer le Code Appareil affiché dans le logiciel.',
-      messageLabel: 'Message / Code Appareil (facultatif)',
-      messagePlaceholder:
-        'Code Appareil, nombre de postes ou questions...',
+      messageLabel: 'Message / questions (facultatif)',
       submitBtn: 'Préparer mon message',
       errName: 'Veuillez saisir votre nom complet.',
-      errBakery: 'Veuillez saisir le nom de votre commerce.',
       errPhone: 'Numéro invalide (format attendu : 05 52 14 43 87).',
-      errApps: 'Sélectionnez au moins un logiciel.',
+      errApps: 'Sélectionnez au moins une application Android.',
+      bakery: {
+        tag: '[DEMANDE : Suite Boulangerie — Android]',
+        formTitle: 'Commander ou activer la Suite Boulangerie',
+        formSubtitle:
+          'Remplissez uniquement les infos de votre boulangerie : le message envoyé mentionnera automatiquement Suite Boulangerie (Android) et les applications choisies.',
+        businessLabel: 'Nom de la boulangerie',
+        businessPlaceholder: 'Boulangerie de la Place',
+        errBusiness: 'Veuillez saisir le nom de votre boulangerie.',
+        appsLabel: 'Applications souhaitées',
+        devicesLabel: 'Nombre de téléphones Android',
+        codeLabel: 'Code / ID affiché dans l’app (facultatif)',
+        codePlaceholder: 'Si affiché après les 7 jours d’essai',
+        messagePlaceholder:
+          'Questions sur l’installation, la sauvegarde CSV ou l’activation...',
+        emailSubject: (business, apps) =>
+          `[Suite Boulangerie] ${apps} — ${business}`,
+      },
+      boutique: {
+        tag: '[DEMANDE : Gestion Boutique — Windows]',
+        formTitle: 'Demander une licence à vie — Gestion Boutique',
+        formSubtitle:
+          'Indiquez les infos de votre commerce et votre Code Appareil Windows : le message envoyé portera automatiquement la mention Gestion Boutique.',
+        businessLabel: 'Nom de la boutique',
+        businessPlaceholder: 'Décor Home / Boutique El Amal',
+        errBusiness: 'Veuillez saisir le nom de votre boutique.',
+        activityLabel: 'Type de commerce',
+        activityPlaceholder: 'Décoration, prêt-à-porter, quincaillerie…',
+        pcsLabel: 'Nombre de PC Windows',
+        codeLabel: 'Code Appareil Windows (facultatif)',
+        codePlaceholder: 'Ex. affiché dans Activer la licence',
+        codeHint:
+          'Nécessaire uniquement pour générer votre clé d’activation à vie liée à votre PC.',
+        messagePlaceholder:
+          'Questions sur la douchette, l’imprimante 80/58 mm ou la licence...',
+        emailSubject: (business) =>
+          `[Gestion Boutique] Licence à vie — ${business}`,
+      },
       sentTitle: 'Votre message est prêt',
-      sentText: (name, business) =>
-        `Merci ${name}. Cliquez sur WhatsApp, Telegram ou E-mail ci-dessous : tout le récapitulatif pour ${business} est déjà pré-rempli, il suffit d’envoyer.`,
-      summaryLabel: 'Récapitulatif pré-rempli',
+      sentText: (name, productTag) =>
+        `Merci ${name}. Votre message porte clairement la mention ${productTag} pour un traitement immédiat. Cliquez sur WhatsApp, Telegram ou E-mail pour l’envoyer.`,
+      summaryLabel: 'Message pré-rempli prêt à envoyer',
       sentWhatsappBtn: 'Envoyer sur WhatsApp',
-      sentTelegramBtn: 'Envoyer sur Telegram',
+      sentTelegramBtn: 'Ouvrir Telegram',
       sentEmailBtn: 'Envoyer par e-mail',
-      emailSubject: (business) => `Commande Logiciels Intrimind — ${business}`,
+      copyMessageBtn: 'Copier le message',
+      copiedBtn: 'Message copié !',
+      telegramHint:
+        'Astuce Telegram : cliquez sur « Copier le message » puis collez-le dans la conversation @intrimind.',
       newMsgBtn: 'Modifier la demande',
     },
     videoModal: {
@@ -811,14 +929,19 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
     currencySuffix: 'DA',
   },
   ar: {
+    pageTitle: 'Intrimind — برامج تسيير بدون إنترنت (المخابز والمحلات)',
     nav: {
+      home: 'الرئيسية',
       apps: 'التطبيقات',
+      faq: 'الأسئلة الشائعة',
       install: 'التثبيت',
       contact: 'تواصل معنا',
-      cta: 'اطلب الآن',
+      cta: 'تواصل معنا',
       langSwitchLabel: 'FR',
       openMenu: 'فتح القائمة',
       closeMenu: 'إغلاق القائمة',
+      mainNavLabel: 'القائمة الرئيسية',
+      mobileNavLabel: 'قائمة الهاتف',
       dropdown: {
         bakeryTitle: 'باقة المخابز (Suite Boulangerie)',
         bakeryMeta: 'أندرويد · تجربة مجانية 7 أيام',
@@ -827,7 +950,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
           { id: 'salaire', label: '02. تسيير الأجور (Salaire)' },
           { id: 'ventes', label: '03. تسيير المبيعات (Ventes)' },
         ],
-        boutiqueTitle: 'Gestion Boutique (v1.0.0)',
+        boutiqueTitle: 'Gestion Boutique',
         boutiqueMeta: 'ويندوز 64 بت · تجربة 15 يوماً · رخصة مدى الحياة',
         boutiqueDesc:
           'برنامج كاشير (POS)، قارئ باركود، طباعة ملصقات، طلبيات، عروض أسعار وإغلاق الصندوق Z.',
@@ -858,6 +981,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
       title: 'ثلاثة تطبيقات واضحة لكل جانب من تسيير مخبزتك.',
       subtitle:
         'حمّل ملف APK مباشرة على هاتفك، استمتع بـ 7 أيام تجربة مجانية، شاهد فيديو الشرح على يوتيوب ثم تواصل معنا للحصول على مفتاح التفعيل.',
+      requestLicenseLabel: 'طلب تفعيل التطبيق',
       filters: [
         { id: 'toutes', label: 'الكل (3)' },
         { id: 'stock', label: 'المخزون' },
@@ -929,7 +1053,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
     },
     boutiqueSection: {
       kicker: 'المحلات والتجارة بالتجزئة · ويندوز',
-      meta: 'الإصدار 1.0.0 · ويندوز 64 بت · واجهة البرنامج بالفرنسية 100% · الدينار الجزائري (د.ج)',
+      meta: 'ويندوز 64 بت · واجهة بالفرنسية · الدينار الجزائري (د.ج) · الإصدار 1.0.0',
       title: 'Gestion Boutique',
       subtitle:
         'برنامج كاشير وتسيير شامل للمحلات ونقاط البيع بالتجزئة — يعمل 100% بدون إنترنت على ويندوز وبدون أي اشتراك شهري.',
@@ -1046,7 +1170,7 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         },
       ],
       screensKicker: 'لقطات حقيقية من البرنامج',
-      screensTitle: 'ست صور فعلية من واجهة Gestion Boutique v1.0.0.',
+      screensTitle: 'ست صور فعلية من واجهة Gestion Boutique.',
       screensSubtitle:
         'واجهة داكنة مريحة للعين (مع توفر الوضع الفاتح أيضاً) وبيانات تجريبية جاهزة. اضغط على أي صورة لتكبيرها.',
       screensZoomHint: 'تكبير',
@@ -1270,45 +1394,113 @@ export const TRANSLATIONS: Record<Lang, SiteCopy> = {
         },
       ],
     },
+    faqSection: {
+      kicker: 'الأسئلة الشائعة',
+      title: 'كل ما تحتاج معرفته قبل التثبيت أو التفعيل.',
+      subtitle:
+        'إجابات سريعة حول الفترة التجريبية، العمل بدون إنترنت، الأجهزة المتوافقة والنسخ الاحتياطي.',
+      items: [
+        {
+          q: 'ماذا يحدث بعد انتهاء 7 أيام (أندرويد) أو 15 يوماً (ويندوز)؟',
+          a: 'لا تُحذف أي بيانات. تبقى المنتجات والمبيعات والعمال والزبائن محفوظة على جهازك وتواصل العمل بها مباشرة بعد تفعيل الرخصة.',
+        },
+        {
+          q: 'هل أحتاج إلى إنترنت لاستعمال البرامج يومياً؟',
+          a: 'لا. باقة المخابز (أندرويد) وبرنامج Gestion Boutique (ويندوز) يعملان 100% بدون إنترنت. تحتاج الإنترنت فقط لتحميل البرنامج أول مرة أو التواصل معنا للتفعيل.',
+        },
+        {
+          q: 'هل يوجد اشتراك شهري أو سنوي؟',
+          a: 'لا. رخصة Gestion Boutique (ويندوز) تُدفع مرة واحدة مدى الحياة بدون أي اشتراك شهري. تواصل معنا عبر واتساب أو الهاتف أو تيليجرام لمعرفة السعر حسب عدد الأجهزة.',
+        },
+        {
+          q: 'هل يمكن تشغيل البرنامج على أكثر من هاتف أو حاسوب؟',
+          a: 'كل رخصة مرتبطة بجهاز واحد (هاتف أندرويد أو حاسوب ويندوز عبر رمز الجهاز Code Appareil). حدّد عدد الأجهزة المطلوب في نموذج الطلب.',
+        },
+        {
+          q: 'ما هي الطابعات وقارئات الباركود المتوافقة مع Gestion Boutique؟',
+          a: 'يدعم أي قارئ باركود USB قياسي، طابعات التذاكر الحرارية 80 مم و58 مم، وملصقات الباركود 45×35 و40×20 و50×30 و60×40 مم، مع أداة اختبار مدمجة في الإعدادات.',
+        },
+        {
+          q: 'كيف أحفظ نسخة احتياطية من بياناتي؟',
+          a: 'في باقة المخابز يمكنك تصدير البيانات بصيغة CSV. وفي Gestion Boutique يمكنك حفظ واسترجاع ملف JSON محلياً على مفتاح USB أو قرص خارجي.',
+        },
+      ],
+    },
     contactSection: {
       kicker: 'الطلب والتفعيل',
       title: 'تواصل مع Intrimind للحصول على مفاتيح التفعيل.',
       subtitle:
-        'اتصل بنا مباشرة أو أرسل طلبك عبر واتساب أو تيليجرام أو البريد الإلكتروني. نساعدك في تثبيت البرامج وتفعيلها على أجهزتك.',
+        'اختر البرنامج المطلوب في النموذج المقابل: تتغير الحقول تلقائياً وتُضاف إشارة واضحة باسم البرنامج في الرسالة المرسلة.',
       directPhoneLabel: 'أرقام الهاتف المباشرة',
       whatsappLabel: 'واتساب',
       whatsappAction: '07 92 84 84 10',
       telegramLabel: 'تيليجرام',
       telegramAction: 'مراسلة @intrimind',
       emailLabel: 'البريد الإلكتروني',
-      formTitle: 'تحضير طلب جديد',
+      formTitle: 'تحضير طلب تفعيل',
+      formSubtitle: 'اختر المنتج أولاً لعرض الحقول الخاصة به.',
+      tabs: {
+        bakery: 'باقة المخابز',
+        bakerySub: 'أندرويد · تجربة 7 أيام',
+        boutique: 'Gestion Boutique',
+        boutiqueSub: 'ويندوز · رخصة مدى الحياة',
+      },
       fullName: 'الاسم الكامل',
       fullNamePlaceholder: 'كريم بن علي',
-      bakeryName: 'اسم المحل أو المخبزة',
-      bakeryNamePlaceholder: 'محل ديكور أو مخبزة الأمل',
       phone: 'رقم هاتفك',
       phonePlaceholder: '05 52 14 43 87',
-      selectedProductsLabel: 'البرامج المطلوبة',
-      bakeryGroupLabel: 'باقة المخابز (أندرويد · تجربة 7 أيام)',
-      boutiqueGroupLabel: 'برنامج ويندوز (تجربة 15 يوماً · رخصة مدى الحياة)',
-      boutiqueOptionLabel: 'Gestion Boutique v1.0.0 — رخصة مدى الحياة (Windows)',
-      deviceCodeHint:
-        'إذا كنت تطلب رخصة Gestion Boutique، يمكنك كتابة رمز الجهاز (Code Appareil) الظاهر في البرنامج.',
-      messageLabel: 'رسالة أو رمز الجهاز (اختياري)',
-      messagePlaceholder: 'رمز الجهاز، عدد الحواسيب أو أي استفسار...',
+      messageLabel: 'رسالة أو استفسار (اختياري)',
       submitBtn: 'تجهيز الرسالة',
       errName: 'يرجى كتابة الاسم الكامل.',
-      errBakery: 'يرجى كتابة اسم المحل أو المخبزة.',
       errPhone: 'رقم الهاتف غير صحيح (مثال: 05 52 14 43 87).',
-      errApps: 'يرجى اختيار برنامج واحد على الأقل.',
+      errApps: 'يرجى اختيار تطبيق واحد على الأقل.',
+      bakery: {
+        tag: '[طلب تفعيل : باقة المخابز — Android]',
+        formTitle: 'طلب أو تفعيل باقة المخابز (Android)',
+        formSubtitle:
+          'املأ بيانات مخبزتك فقط: ستتضمن الرسالة تلقائياً اسم باقة المخابز والتطبيقات التي اخترتها.',
+        businessLabel: 'اسم المخبزة',
+        businessPlaceholder: 'مخبزة الأمل',
+        errBusiness: 'يرجى كتابة اسم المخبزة.',
+        appsLabel: 'التطبيقات المطلوبة',
+        devicesLabel: 'عدد هواتف أندرويد',
+        codeLabel: 'الرمز الظاهر في التطبيق (اختياري)',
+        codePlaceholder: 'إن ظهر بعد انتهاء تجربة 7 أيام',
+        messagePlaceholder: 'استفسار حول التثبيت أو النسخ الاحتياطي أو التفعيل...',
+        emailSubject: (business, apps) =>
+          `[باقة المخابز] ${apps} — ${business}`,
+      },
+      boutique: {
+        tag: '[طلب ترخيص : Gestion Boutique — Windows]',
+        formTitle: 'طلب رخصة مدى الحياة — Gestion Boutique',
+        formSubtitle:
+          'أدخل بيانات محلك ورمز الجهاز على ويندوز: ستحمل الرسالة تلقائياً اسم برنامج Gestion Boutique.',
+        businessLabel: 'اسم المحل أو البوتيك',
+        businessPlaceholder: 'محل ديكور أو بوتيك الأمل',
+        errBusiness: 'يرجى كتابة اسم المحل.',
+        activityLabel: 'نوع النشاط',
+        activityPlaceholder: 'ديكور، ملابس، خردوات، تجميل…',
+        pcsLabel: 'عدد حواسيب ويندوز',
+        codeLabel: 'رمز الجهاز (Code Appareil) — اختياري',
+        codePlaceholder: 'الظاهر في نافذة تفعيل الرخصة',
+        codeHint:
+          'يُطلب فقط لتوليد مفتاح التفعيل مدى الحياة المرتبط بحاسوبك.',
+        messagePlaceholder:
+          'استفسار حول قارئ الباركود أو طابعة التذاكر 80/58 مم أو الرخصة...',
+        emailSubject: (business) =>
+          `[Gestion Boutique] رخصة مدى الحياة — ${business}`,
+      },
       sentTitle: 'طلبك جاهز للإرسال',
-      sentText: (name, business) =>
-        `شكراً ${name}. اضغط على واتساب أو تيليجرام أو البريد الإلكتروني أدناه: كل تفاصيل طلب ${business} مكتوبة مسبقاً وجاهزة للإرسال فوراً.`,
-      summaryLabel: 'ملخص الرسالة الجاهزة',
+      sentText: (name, productTag) =>
+        `شكراً ${name}. تحمل رسالتك العنوان الواضح ${productTag} لنعرف مباشرة أي برنامج تقصد. اضغط على واتساب أو تيليجرام أو البريد الإلكتروني للإرسال.`,
+      summaryLabel: 'نص الرسالة الجاهزة للإرسال',
       sentWhatsappBtn: 'إرسال عبر واتساب',
-      sentTelegramBtn: 'إرسال عبر تيليجرام',
+      sentTelegramBtn: 'فتح تيليجرام',
       sentEmailBtn: 'إرسال عبر البريد',
-      emailSubject: (business) => `طلب برامج Intrimind — ${business}`,
+      copyMessageBtn: 'نسخ الرسالة',
+      copiedBtn: 'تم النسخ!',
+      telegramHint:
+        'ملاحظة تيليجرام: اضغط على «نسخ الرسالة» ثم الصقها مباشرة في محادثة @intrimind.',
       newMsgBtn: 'تعديل الطلب',
     },
     videoModal: {

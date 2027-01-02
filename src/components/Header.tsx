@@ -2,22 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { AppId, Lang, SiteCopy } from '../data/translations';
 
+export type PageRoute = 'home' | 'boulangerie' | 'boutique' | 'contact';
+
 interface HeaderProps {
   lang: Lang;
   copy: SiteCopy['nav'];
+  currentRoute: PageRoute;
   onToggleLang: () => void;
-  onSelectBakery: (appId?: AppId) => void;
-  onSelectBoutique: () => void;
-  onContactClick: () => void;
+  onNavigate: (route: PageRoute, opts?: { bakeryFilter?: 'toutes' | AppId; anchorId?: string }) => void;
 }
 
 export function Header({
   lang,
   copy,
+  currentRoute,
   onToggleLang,
-  onSelectBakery,
-  onSelectBoutique,
-  onContactClick,
+  onNavigate,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -45,48 +45,59 @@ export function Header({
     };
   }, [dropdownOpen]);
 
-  const handleBakeryPick = (appId?: AppId) => {
+  const go = (
+    route: PageRoute,
+    opts?: { bakeryFilter?: 'toutes' | AppId; anchorId?: string }
+  ) => {
     setDropdownOpen(false);
     setMobileOpen(false);
-    onSelectBakery(appId);
+    onNavigate(route, opts);
   };
 
-  const handleBoutiquePick = () => {
-    setDropdownOpen(false);
-    setMobileOpen(false);
-    onSelectBoutique();
-  };
-
-  const handleContact = () => {
-    setDropdownOpen(false);
-    setMobileOpen(false);
-    onContactClick();
-  };
+  const appsActive =
+    currentRoute === 'boulangerie' || currentRoute === 'boutique';
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-[#E4E2DC]">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Clean single-element brand wordmark */}
-        <a
-          href="#top"
+        <button
+          type="button"
+          onClick={() => go('home')}
           dir="ltr"
-          className="font-display text-xl font-bold tracking-tight text-[#18181B] whitespace-nowrap shrink-0"
+          className="font-display text-xl font-bold tracking-tight text-[#18181B] whitespace-nowrap shrink-0 cursor-pointer"
         >
           Intrimind
-        </a>
+        </button>
 
-        {/* Zone 2: Navigation with Applications dropdown */}
+        {/* Zone 2: Clean multi-page navigation with Applications dropdown */}
         <nav
-          aria-label="Navigation principale"
+          aria-label={copy.mainNavLabel}
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#52525B]"
         >
+          <button
+            type="button"
+            onClick={() => go('home')}
+            className={`whitespace-nowrap shrink-0 transition-colors min-h-[40px] ${
+              currentRoute === 'home'
+                ? 'text-[#18181B] underline underline-offset-8 decoration-[#1F3A32] decoration-2'
+                : 'hover:text-[#18181B]'
+            }`}
+          >
+            {copy.home}
+          </button>
+
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setDropdownOpen((prev) => !prev)}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#52525B] hover:text-[#18181B] transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors min-h-[40px] ${
+                appsActive
+                  ? 'text-[#18181B] underline underline-offset-8 decoration-[#1F3A32] decoration-2'
+                  : 'hover:text-[#18181B]'
+              }`}
             >
               <span>{copy.apps}</span>
               <ChevronDown
@@ -102,12 +113,12 @@ export function Header({
                 role="menu"
                 className="absolute top-full start-0 mt-2 w-[340px] bg-white border border-[#E4E2DC] rounded-xl shadow-lg p-2 z-50"
               >
-                {/* Suite Boulangerie group */}
+                {/* Suite Boulangerie page + direct app filters */}
                 <div className="p-2.5 rounded-lg hover:bg-[#FAFAF8] transition-colors">
                   <button
                     type="button"
                     role="menuitem"
-                    onClick={() => handleBakeryPick()}
+                    onClick={() => go('boulangerie', { bakeryFilter: 'toutes' })}
                     className="w-full text-start"
                   >
                     <div className="font-display text-sm font-semibold text-[#18181B]">
@@ -123,7 +134,12 @@ export function Header({
                         key={sub.id}
                         type="button"
                         role="menuitem"
-                        onClick={() => handleBakeryPick(sub.id)}
+                        onClick={() =>
+                          go('boulangerie', {
+                            bakeryFilter: sub.id,
+                            anchorId: 'applications-boulangerie',
+                          })
+                        }
                         className="w-full text-start px-2 py-1.5 rounded-md text-xs font-medium text-[#52525B] hover:text-[#1F3A32] hover:bg-[#E9EEEB]/60 transition-colors"
                       >
                         {sub.label}
@@ -134,11 +150,11 @@ export function Header({
 
                 <div className="my-1.5 border-t border-[#E4E2DC]" />
 
-                {/* Gestion Boutique item */}
+                {/* Gestion Boutique page */}
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={handleBoutiquePick}
+                  onClick={() => go('boutique')}
                   className="w-full text-start p-2.5 rounded-lg hover:bg-[#E9EEEB]/50 transition-colors"
                 >
                   <div className="font-display text-sm font-semibold text-[#18181B]">
@@ -155,18 +171,17 @@ export function Header({
             )}
           </div>
 
-          <a
-            href="#installation"
-            className="hover:text-[#18181B] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
-          >
-            {copy.install}
-          </a>
-          <a
-            href="#contact"
-            className="hover:text-[#18181B] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => go('contact')}
+            className={`whitespace-nowrap shrink-0 transition-colors min-h-[40px] ${
+              currentRoute === 'contact'
+                ? 'text-[#18181B] underline underline-offset-8 decoration-[#1F3A32] decoration-2'
+                : 'hover:text-[#18181B]'
+            }`}
           >
             {copy.contact}
-          </a>
+          </button>
         </nav>
 
         {/* Zone 3: Language switcher + Primary CTA */}
@@ -185,7 +200,7 @@ export function Header({
 
           <button
             type="button"
-            onClick={handleContact}
+            onClick={() => go('contact')}
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
             {copy.cta}
@@ -210,7 +225,15 @@ export function Header({
       {/* Mobile navigation drawer */}
       {mobileOpen && (
         <div className="md:hidden border-t border-[#E4E2DC] bg-[#FAFAF8] px-6 py-4 max-h-[80vh] overflow-y-auto">
-          <nav aria-label="Navigation mobile" className="flex flex-col gap-1">
+          <nav aria-label={copy.mobileNavLabel} className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => go('home')}
+              className="py-3 text-start text-base font-medium text-[#18181B] border-b border-[#E4E2DC]/60"
+            >
+              {copy.home}
+            </button>
+
             <div className="border-b border-[#E4E2DC]/60 pb-2">
               <button
                 type="button"
@@ -231,7 +254,9 @@ export function Header({
                   <div>
                     <button
                       type="button"
-                      onClick={() => handleBakeryPick()}
+                      onClick={() =>
+                        go('boulangerie', { bakeryFilter: 'toutes' })
+                      }
                       className="text-start w-full py-1"
                     >
                       <div className="text-sm font-semibold text-[#18181B]">
@@ -246,7 +271,12 @@ export function Header({
                         <button
                           key={sub.id}
                           type="button"
-                          onClick={() => handleBakeryPick(sub.id)}
+                          onClick={() =>
+                            go('boulangerie', {
+                              bakeryFilter: sub.id,
+                              anchorId: 'applications-boulangerie',
+                            })
+                          }
                           className="text-start py-1.5 ps-2 text-xs text-[#52525B] hover:text-[#1F3A32]"
                         >
                           {sub.label}
@@ -257,7 +287,7 @@ export function Header({
 
                   <button
                     type="button"
-                    onClick={handleBoutiquePick}
+                    onClick={() => go('boutique')}
                     className="text-start w-full pt-2 border-t border-[#E4E2DC]/60"
                   >
                     <div className="text-sm font-semibold text-[#18181B]">
@@ -271,26 +301,12 @@ export function Header({
               )}
             </div>
 
-            <a
-              href="#installation"
-              onClick={() => setMobileOpen(false)}
-              className="py-3 text-base font-medium text-[#18181B] border-b border-[#E4E2DC]/60"
-            >
-              {copy.install}
-            </a>
-            <a
-              href="#contact"
-              onClick={() => setMobileOpen(false)}
-              className="py-3 text-base font-medium text-[#18181B]"
-            >
-              {copy.contact}
-            </a>
             <button
               type="button"
-              onClick={handleContact}
-              className="mt-3 w-full py-3 px-4 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors min-h-[44px]"
+              onClick={() => go('contact')}
+              className="py-3 text-start text-base font-medium text-[#18181B]"
             >
-              {copy.cta}
+              {copy.contact}
             </button>
           </nav>
         </div>
