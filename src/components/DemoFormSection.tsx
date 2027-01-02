@@ -1,12 +1,12 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Check, Mail, MessageCircle, Phone, Send } from 'lucide-react';
-import { AppId, LINKS, Lang, SiteCopy } from '../data/translations';
+import { LINKS, Lang, OrderProductId, SiteCopy } from '../data/translations';
 
 interface DemoFormSectionProps {
   lang: Lang;
   copy: SiteCopy['contactSection'];
   appItems: SiteCopy['appsSection']['items'];
-  preselectedAppId: AppId | null;
+  preselectedProductId: OrderProductId | null;
 }
 
 interface FormErrors {
@@ -20,12 +20,12 @@ export function DemoFormSection({
   lang,
   copy,
   appItems,
-  preselectedAppId,
+  preselectedProductId,
 }: DemoFormSectionProps) {
   const [fullName, setFullName] = useState('');
   const [bakeryName, setBakeryName] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedApps, setSelectedApps] = useState<AppId[]>([
+  const [selectedProducts, setSelectedProducts] = useState<OrderProductId[]>([
     'stock',
     'salaire',
     'ventes',
@@ -36,20 +36,26 @@ export function DemoFormSection({
     fullName: string;
     bakeryName: string;
     phone: string;
-    apps: string[];
+    products: string[];
     message: string;
   } | null>(null);
 
   useEffect(() => {
-    if (preselectedAppId) {
-      setSelectedApps((prev) =>
-        prev.includes(preselectedAppId) ? prev : [...prev, preselectedAppId]
-      );
+    if (!preselectedProductId) return;
+    if (preselectedProductId === 'boutique') {
+      setSelectedProducts(['boutique']);
+    } else {
+      setSelectedProducts((prev) => {
+        const withoutBoutique = prev.filter((id) => id !== 'boutique');
+        return withoutBoutique.includes(preselectedProductId)
+          ? withoutBoutique
+          : [...withoutBoutique, preselectedProductId];
+      });
     }
-  }, [preselectedAppId]);
+  }, [preselectedProductId]);
 
-  const toggleApp = (id: AppId) => {
-    setSelectedApps((prev) =>
+  const toggleProduct = (id: OrderProductId) => {
+    setSelectedProducts((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
     setErrors((prev) => ({ ...prev, apps: undefined }));
@@ -61,7 +67,7 @@ export function DemoFormSection({
     if (!bakeryName.trim()) next.bakeryName = copy.errBakery;
     const cleanPhone = phone.replace(/[\s.-]/g, '');
     if (!/^\+?\d{9,15}$/.test(cleanPhone)) next.phone = copy.errPhone;
-    if (selectedApps.length === 0) next.apps = copy.errApps;
+    if (selectedProducts.length === 0) next.apps = copy.errApps;
     return next;
   };
 
@@ -73,14 +79,19 @@ export function DemoFormSection({
       return;
     }
     setErrors({});
-    const chosenNames = appItems
-      .filter((a) => selectedApps.includes(a.id))
-      .map((a) => a.name);
+    const chosenNames: string[] = [];
+    appItems.forEach((a) => {
+      if (selectedProducts.includes(a.id)) chosenNames.push(a.name);
+    });
+    if (selectedProducts.includes('boutique')) {
+      chosenNames.push(copy.boutiqueOptionLabel);
+    }
+
     setSubmitted({
       fullName: fullName.trim(),
       bakeryName: bakeryName.trim(),
       phone: phone.trim(),
-      apps: chosenNames,
+      products: chosenNames,
       message: message.trim(),
     });
   };
@@ -90,9 +101,9 @@ export function DemoFormSection({
       ? [
           'السلام عليكم Intrimind،',
           `الاسم: ${submitted.fullName}`,
-          `المخبزة: ${submitted.bakeryName}`,
+          `المحل / المخبزة: ${submitted.bakeryName}`,
           `الهاتف: ${submitted.phone}`,
-          `التطبيقات المطلوبة: ${submitted.apps.join('، ')}`,
+          `البرامج المطلوبة: ${submitted.products.join('، ')}`,
           submitted.message ? `ملاحظة: ${submitted.message}` : '',
         ]
           .filter(Boolean)
@@ -100,9 +111,9 @@ export function DemoFormSection({
       : [
           'Bonjour Intrimind,',
           `Nom : ${submitted.fullName}`,
-          `Boulangerie : ${submitted.bakeryName}`,
+          `Commerce : ${submitted.bakeryName}`,
           `Téléphone : ${submitted.phone}`,
-          `Applications : ${submitted.apps.join(', ')}`,
+          `Logiciels : ${submitted.products.join(', ')}`,
           submitted.message ? `Message : ${submitted.message}` : '',
         ]
           .filter(Boolean)
@@ -114,6 +125,8 @@ export function DemoFormSection({
   const emailHref = submitted
     ? `mailto:${LINKS.email}?subject=${encodeURIComponent(copy.emailSubject(submitted.bakeryName))}&body=${encodeURIComponent(formattedOrderMessage)}`
     : `mailto:${LINKS.email}`;
+
+  const showDeviceHint = selectedProducts.includes('boutique');
 
   return (
     <section
@@ -134,7 +147,6 @@ export function DemoFormSection({
           </p>
 
           <div className="mt-8 pt-8 border-t border-[#E4E2DC] space-y-5">
-            {/* Formatted phone numbers */}
             <div className="flex items-start gap-3">
               <Phone
                 className="w-5 h-5 text-[#1F3A32] shrink-0 mt-0.5"
@@ -163,7 +175,6 @@ export function DemoFormSection({
               </div>
             </div>
 
-            {/* WhatsApp */}
             <div className="flex items-start gap-3">
               <MessageCircle
                 className="w-5 h-5 text-[#1F3A32] shrink-0 mt-0.5"
@@ -185,7 +196,6 @@ export function DemoFormSection({
               </div>
             </div>
 
-            {/* Telegram */}
             <div className="flex items-start gap-3">
               <Send
                 className="w-5 h-5 text-[#1F3A32] shrink-0 mt-0.5"
@@ -206,7 +216,6 @@ export function DemoFormSection({
               </div>
             </div>
 
-            {/* Email */}
             <div className="flex items-start gap-3">
               <Mail
                 className="w-5 h-5 text-[#1F3A32] shrink-0 mt-0.5"
@@ -228,7 +237,7 @@ export function DemoFormSection({
           </div>
         </div>
 
-        {/* Order / inquiry form */}
+        {/* Order form */}
         <div className="lg:col-span-7 bg-white border border-[#E4E2DC] rounded-xl p-6 md:p-8">
           <h3 className="font-display text-xl font-semibold text-[#18181B] mb-5">
             {copy.formTitle}
@@ -370,33 +379,61 @@ export function DemoFormSection({
                 )}
               </div>
 
-              <fieldset>
-                <legend className="text-sm font-medium text-[#18181B] mb-2">
-                  {copy.selectedAppsLabel}
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-medium text-[#18181B]">
+                  {copy.selectedProductsLabel}
                 </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {appItems.map((app) => {
-                    const checked = selectedApps.includes(app.id);
-                    return (
-                      <label
-                        key={app.id}
-                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-sm cursor-pointer transition-colors ${
-                          checked
-                            ? 'bg-[#E9EEEB] border-[#1F3A32]/35 text-[#18181B]'
-                            : 'bg-[#FAFAF8] border-[#E4E2DC] text-[#52525B] hover:bg-[#F2F1ED]'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleApp(app.id)}
-                          className="w-4 h-4 accent-[#1F3A32]"
-                        />
-                        <span className="truncate">{app.name}</span>
-                      </label>
-                    );
-                  })}
+
+                <div className="space-y-2">
+                  <div className="text-xs text-[#71717A]">
+                    {copy.bakeryGroupLabel}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {appItems.map((app) => {
+                      const checked = selectedProducts.includes(app.id);
+                      return (
+                        <label
+                          key={app.id}
+                          className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-sm cursor-pointer transition-colors ${
+                            checked
+                              ? 'bg-[#E9EEEB] border-[#1F3A32]/35 text-[#18181B]'
+                              : 'bg-[#FAFAF8] border-[#E4E2DC] text-[#52525B] hover:bg-[#F2F1ED]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProduct(app.id)}
+                            className="w-4 h-4 accent-[#1F3A32]"
+                          />
+                          <span className="truncate">{app.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                <div className="space-y-2 pt-1">
+                  <div className="text-xs text-[#71717A]">
+                    {copy.boutiqueGroupLabel}
+                  </div>
+                  <label
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-sm cursor-pointer transition-colors ${
+                      selectedProducts.includes('boutique')
+                        ? 'bg-[#E9EEEB] border-[#1F3A32]/35 text-[#18181B]'
+                        : 'bg-[#FAFAF8] border-[#E4E2DC] text-[#52525B] hover:bg-[#F2F1ED]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedProducts.includes('boutique')}
+                      onChange={() => toggleProduct('boutique')}
+                      className="w-4 h-4 accent-[#1F3A32]"
+                    />
+                    <span>{copy.boutiqueOptionLabel}</span>
+                  </label>
+                </div>
+
                 {errors.apps && (
                   <p className="text-xs text-[#991B1B] mt-1">{errors.apps}</p>
                 )}
@@ -409,6 +446,11 @@ export function DemoFormSection({
                 >
                   {copy.messageLabel}
                 </label>
+                {showDeviceHint && (
+                  <p className="text-xs text-[#1F3A32] mb-1.5">
+                    {copy.deviceCodeHint}
+                  </p>
+                )}
                 <textarea
                   id="buyerMessage"
                   rows={3}

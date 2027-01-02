@@ -9,6 +9,7 @@ import {
 import { Header } from './components/Header';
 import { InteractiveSuiteDemo } from './components/InteractiveSuiteDemo';
 import { DemoFormSection } from './components/DemoFormSection';
+import { GestionBoutiqueSection } from './components/GestionBoutiqueSection';
 import { ResilientImage } from './components/ResilientImage';
 import { VideoModal } from './components/VideoModal';
 import {
@@ -16,6 +17,7 @@ import {
   AppId,
   LINKS,
   Lang,
+  OrderProductId,
   TRANSLATIONS,
 } from './data/translations';
 
@@ -36,7 +38,8 @@ export default function App() {
   });
   const [appFilter, setAppFilter] = useState<'toutes' | AppId>('toutes');
   const [activeDemoTab, setActiveDemoTab] = useState<AppId>('stock');
-  const [preselectedAppId, setPreselectedAppId] = useState<AppId | null>(null);
+  const [preselectedProductId, setPreselectedProductId] =
+    useState<OrderProductId | null>(null);
   const [activeVideo, setActiveVideo] = useState<ActiveVideo | null>(null);
   const [installVideoPlaying, setInstallVideoPlaying] = useState(false);
 
@@ -68,6 +71,19 @@ export default function App() {
     setLang((prev) => (prev === 'fr' ? 'ar' : 'fr'));
   };
 
+  const handleSelectBakery = (appId?: AppId) => {
+    if (appId) {
+      setAppFilter(appId);
+    } else {
+      setAppFilter('toutes');
+    }
+    scrollToSection('boulangerie');
+  };
+
+  const handleSelectBoutique = () => {
+    scrollToSection('gestion-boutique');
+  };
+
   const handleTryApp = (id: AppId) => {
     if (id === 'ventes') {
       setActiveVideo({
@@ -85,98 +101,133 @@ export default function App() {
     setActiveVideo({ title, videoId, externalUrl: url });
   };
 
+  const handleRequestBoutiqueLicense = () => {
+    setPreselectedProductId('boutique');
+    scrollToSection('contact');
+  };
+
   return (
     <div id="top" className="min-h-screen bg-[#FAFAF8] text-[#18181B]">
       <Header
         lang={lang}
         copy={copy.nav}
         onToggleLang={handleToggleLang}
+        onSelectBakery={handleSelectBakery}
+        onSelectBoutique={handleSelectBoutique}
         onContactClick={() => {
-          setPreselectedAppId(null);
+          setPreselectedProductId(null);
           scrollToSection('contact');
         }}
       />
 
       <main>
-        {/* Hero section */}
-        <section className="pt-12 pb-12 md:pt-16 md:pb-16">
+        {/* Unified Intrimind Hero — Clear 2-product hub */}
+        <section className="pt-12 pb-16 md:pt-16 md:pb-20">
           <div className="max-w-6xl mx-auto px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-              <div className="lg:col-span-6 flex flex-col justify-center">
-                <p className="text-sm font-medium text-[#52525B] mb-4">
-                  {copy.hero.kicker}
-                </p>
-                <h1 className="font-display text-[clamp(2.2rem,4vw,3.6rem)] font-bold leading-[1.12] tracking-tight text-[#18181B] text-balance">
-                  {copy.hero.title}
-                </h1>
-                <p className="text-base md:text-lg text-[#52525B] leading-relaxed mt-5 max-w-xl">
-                  {copy.hero.subtitle}
-                </p>
+            <div className="max-w-3xl">
+              <p className="text-sm font-medium text-[#52525B] mb-4">
+                {copy.hero.kicker}
+              </p>
+              <h1 className="font-display text-[clamp(2.25rem,4vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[#18181B] text-balance">
+                {copy.hero.title}
+              </h1>
+              <p className="text-base md:text-lg text-[#52525B] leading-relaxed mt-5 max-w-2xl">
+                {copy.hero.subtitle}
+              </p>
+            </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-5">
+            {/* Two clearly separated flagship product cards */}
+            <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {/* Product 1: Suite Boulangerie */}
+              <article className="bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div className="aspect-[16/9] border-b border-[#E4E2DC] bg-[#F2F1ED] overflow-hidden">
+                    <ResilientImage
+                      src={ASSETS.hero}
+                      alt={copy.hero.bakeryCard.title}
+                      fallbackLabel={copy.hero.bakeryCard.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6 md:p-7">
+                    <div className="text-xs text-[#71717A] mb-2">
+                      {copy.hero.bakeryCard.meta}
+                    </div>
+                    <h2 className="font-display text-2xl font-semibold tracking-tight text-[#18181B]">
+                      {copy.hero.bakeryCard.title}
+                    </h2>
+                    <p className="text-sm text-[#52525B] leading-relaxed mt-2">
+                      {copy.hero.bakeryCard.desc}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-6 md:px-7 pb-6">
                   <button
                     type="button"
-                    onClick={() => scrollToSection('applications')}
-                    className="inline-flex items-center justify-center px-6 py-3 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                    onClick={() => handleSelectBakery()}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors min-h-[44px]"
                   >
-                    {copy.hero.primaryCta}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('installation')}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#18181B] hover:text-[#1F3A32] underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-                  >
-                    {copy.hero.secondaryCta}
+                    <span>{copy.hero.bakeryCard.cta}</span>
                     <ArrowRight
                       className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`}
                       strokeWidth={1.75}
                     />
                   </button>
                 </div>
+              </article>
 
-                <p className="mt-8 text-xs text-[#71717A]">
-                  {copy.hero.footnote}
-                </p>
-              </div>
-
-              <div className="lg:col-span-6">
-                <div className="h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[430px] rounded-xl overflow-hidden border border-[#E4E2DC] bg-[#F2F1ED]">
-                  <ResilientImage
-                    src={ASSETS.hero}
-                    alt={copy.hero.imageAlt}
-                    fallbackLabel="Intrimind"
-                    className="w-full h-full object-cover"
-                  />
+              {/* Product 2: Gestion Boutique */}
+              <article className="bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col justify-between">
+                <div>
+                  <div className="aspect-[16/9] border-b border-[#E4E2DC] bg-[#F2F1ED] overflow-hidden">
+                    <ResilientImage
+                      src={ASSETS.boutiqueHero}
+                      alt={copy.hero.boutiqueCard.title}
+                      fallbackLabel={copy.hero.boutiqueCard.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6 md:p-7">
+                    <div className="text-xs text-[#1F3A32] font-medium mb-2">
+                      {copy.hero.boutiqueCard.meta}
+                    </div>
+                    <h2 className="font-display text-2xl font-semibold tracking-tight text-[#18181B]">
+                      {copy.hero.boutiqueCard.title}
+                    </h2>
+                    <p className="text-sm text-[#52525B] leading-relaxed mt-2">
+                      {copy.hero.boutiqueCard.desc}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <div className="px-6 md:px-7 pb-6">
+                  <button
+                    type="button"
+                    onClick={handleSelectBoutique}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#1F3A32] hover:bg-[#172B25] rounded-lg transition-colors min-h-[44px]"
+                  >
+                    <span>{copy.hero.boutiqueCard.cta}</span>
+                    <ArrowRight
+                      className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`}
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                </div>
+              </article>
             </div>
 
-            {/* Full-width 4-column outcome strip */}
-            <div className="mt-12 md:mt-14 pt-8 border-t border-[#E4E2DC] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {copy.hero.metrics.map((metric) => (
-                <div key={metric.label} className="space-y-1">
-                  <div className="font-display text-2xl font-semibold tracking-tight tabular-nums text-[#18181B]">
-                    {metric.value}
-                  </div>
-                  <div className="text-sm font-medium text-[#18181B]">
-                    {metric.label}
-                  </div>
-                  <div className="text-xs text-[#71717A]">{metric.detail}</div>
-                </div>
-              ))}
-            </div>
+            <p className="mt-8 text-xs text-[#71717A]">{copy.hero.footnote}</p>
           </div>
         </section>
 
-        {/* Commercial suite cards with theme-matched imagery, APK links & YouTube Shorts */}
+        {/* PRODUCT 1: Suite Boulangerie (Android) */}
         <section
-          id="applications"
+          id="boulangerie"
           className="py-20 md:py-24 border-t border-[#E4E2DC]"
         >
           <div className="max-w-6xl mx-auto px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
               <div className="max-w-2xl">
-                <p className="text-sm font-medium text-[#52525B] mb-2">
+                <p className="text-sm font-medium text-[#1F3A32] mb-2">
                   {copy.appsSection.kicker}
                 </p>
                 <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-[#18181B] text-balance">
@@ -220,7 +271,9 @@ export default function App() {
                   <article
                     key={app.id}
                     className={`bg-white border border-[#E4E2DC] rounded-xl overflow-hidden flex flex-col justify-between ${
-                      appFilter !== 'toutes' ? 'lg:col-span-3 lg:grid lg:grid-cols-12' : ''
+                      appFilter !== 'toutes'
+                        ? 'lg:col-span-3 lg:grid lg:grid-cols-12'
+                        : ''
                     }`}
                   >
                     <div
@@ -290,7 +343,10 @@ export default function App() {
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1F3A32] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                           >
                             {app.youtubeDirectLabel}
-                            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            <ExternalLink
+                              className="w-3.5 h-3.5"
+                              strokeWidth={1.75}
+                            />
                           </a>
 
                           <div className="flex items-center gap-3">
@@ -329,7 +385,16 @@ export default function App() {
           </div>
         </section>
 
-        {/* Video Guide: How to install APK outside Play Store */}
+        {/* Interactive bilingual simulator for Suite Boulangerie */}
+        <InteractiveSuiteDemo
+          lang={lang}
+          copy={copy.previewSection}
+          activeTab={activeDemoTab}
+          onTabChange={setActiveDemoTab}
+          onOpenVideo={handleOpenVideo}
+        />
+
+        {/* Video Guide: Install Android APKs outside Play Store */}
         <section
           id="installation"
           className="py-20 md:py-24 border-t border-[#E4E2DC] bg-white"
@@ -348,10 +413,7 @@ export default function App() {
 
               <ol className="mt-8 divide-y divide-[#E4E2DC] border-t border-b border-[#E4E2DC]">
                 {copy.installSection.steps.map((step) => (
-                  <li
-                    key={step.number}
-                    className="py-5 flex items-start gap-4"
-                  >
+                  <li key={step.number} className="py-5 flex items-start gap-4">
                     <span className="font-mono text-sm font-medium text-[#1F3A32] tabular-nums shrink-0 mt-0.5">
                       {step.number}.
                     </span>
@@ -426,16 +488,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* Interactive bilingual suite simulator */}
-        <InteractiveSuiteDemo
-          lang={lang}
-          copy={copy.previewSection}
-          activeTab={activeDemoTab}
-          onTabChange={setActiveDemoTab}
-          onOpenVideo={handleOpenVideo}
+        {/* PRODUCT 2: Gestion Boutique (Windows) — Clearly separated */}
+        <GestionBoutiqueSection
+          copy={copy.boutiqueSection}
+          onRequestLicense={handleRequestBoutiqueLicense}
         />
 
-        {/* Why Intrimind */}
+        {/* Shared Intrimind philosophy */}
         <section className="py-20 md:py-24 border-t border-[#E4E2DC] bg-white">
           <div className="max-w-6xl mx-auto px-6">
             <div className="max-w-2xl mb-12">
@@ -470,11 +529,11 @@ export default function App() {
           lang={lang}
           copy={copy.contactSection}
           appItems={copy.appsSection.items}
-          preselectedAppId={preselectedAppId}
+          preselectedProductId={preselectedProductId}
         />
       </main>
 
-      {/* Quiet bilingual footer with formatted phones, Telegram and email */}
+      {/* Quiet bilingual footer */}
       <footer className="border-t border-[#E4E2DC] bg-white py-12">
         <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
@@ -544,7 +603,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* YouTube Short player modal */}
       <VideoModal
         isOpen={Boolean(activeVideo)}
         title={activeVideo?.title || ''}
